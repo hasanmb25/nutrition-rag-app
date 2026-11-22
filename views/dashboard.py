@@ -1,12 +1,9 @@
-import importlib
-
 import streamlit as st
 from mysql.connector import Error as MySQLError
 
 import database
-from ai_models import provider_label
-import nutrition_estimates
 import rag_chain
+from ai_models import provider_label
 from app_services import initialize_database
 from frontend import (
     render_ai_answer,
@@ -14,21 +11,12 @@ from frontend import (
     render_page_intro,
     render_section_heading,
 )
-
-_estimate_helpers = (
-    "NutritionAssessmentError",
-    "assessment_with_explanation",
-    "generate_assessment",
-    "normalize_assessment",
+from nutrition_estimates import (
+    NutritionAssessmentError,
+    assessment_with_explanation,
+    generate_assessment,
+    normalize_assessment,
 )
-if not all(hasattr(nutrition_estimates, name) for name in _estimate_helpers):
-    nutrition_estimates = importlib.reload(nutrition_estimates)
-
-NutritionAssessmentError = nutrition_estimates.NutritionAssessmentError
-assessment_with_explanation = nutrition_estimates.assessment_with_explanation
-generate_assessment = nutrition_estimates.generate_assessment
-normalize_assessment = nutrition_estimates.normalize_assessment
-
 
 initialize_database()
 user_id = st.session_state.get("user_id")

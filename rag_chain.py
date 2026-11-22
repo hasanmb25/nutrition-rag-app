@@ -1,21 +1,22 @@
-import os
 import json
+import os
 import re
 import shutil
+from operator import itemgetter
+
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnableLambda
-from operator import itemgetter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from ai_models import chroma_dir, get_chat_model, get_embeddings
 
-# Constants for our Vector DB
+# Vector DB folder (one per embedding model) and the recipe source data
 CHROMA_DB_DIR = chroma_dir()
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "recipes.json")
 
-# -----step_1:initializes_embedding_model---
 # Model name is set in config.Config.MODELS["<provider>"]["embedding"]
 embeddings = get_embeddings()
 
@@ -24,7 +25,6 @@ def build_or_load_vector_store():
     Loads recipes from JSON, chunks them optimally, attaches metadata, 
     and initializes the Chroma vector store.
     """
-    # -----step_2:loads_existing_chromadb_if_found_on_disk---
     # If the database already exists on disk, just load and return it
     if os.path.exists(CHROMA_DB_DIR) and os.listdir(CHROMA_DB_DIR):
         print(f"Loading existing ChromaDB from {CHROMA_DB_DIR}...")
@@ -44,7 +44,6 @@ def build_or_load_vector_store():
         del store
         shutil.rmtree(CHROMA_DB_DIR, ignore_errors=True)
 
-    # -----step_3:loads_parsed_json_recipes_for_ingestion---
     # Otherwise, we need to ingest the data for the first time
     print(f"No existing ChromaDB found. Ingesting data from {DATA_FILE}...")
     
@@ -57,7 +56,6 @@ def build_or_load_vector_store():
     documents = []
     
     for recipe in recipes:
-        # -----step_4:combines_text_and_attaches_explicit_metadata---
         # Combine highly relevant text for the vector search
         content = f"Title: {recipe['title']}\nIngredients: {', '.join(recipe['ingredients'])}\nInstructions: {recipe['instructions']}"
         
@@ -73,7 +71,6 @@ def build_or_load_vector_store():
         
         documents.append(Document(page_content=content, metadata=metadata))
 
-    # -----step_5:splits_documents_into_manageable_chunks_with_overlap---
     # We use a larger chunk size to try and keep the whole recipe intact, 
     # but overlap helps if a very long recipe gets split.
     text_splitter = RecursiveCharacterTextSplitter(
@@ -86,7 +83,6 @@ def build_or_load_vector_store():
     print(f"Split {len(recipes)} recipes into {len(chunked_docs)} chunks.")
 
     try:
-        # -----step_6:creates_and_saves_chromadb_vector_store---
         vector_store = Chroma.from_documents(
             documents=chunked_docs,
             embedding=embeddings,
@@ -100,7 +96,6 @@ def build_or_load_vector_store():
         shutil.rmtree(CHROMA_DB_DIR, ignore_errors=True)
         return None
 
-# -----step_7:initializes_llms_for_generation_and_critique---
 # Model names are set in config.Config.MODELS["<provider>"]["recipe"/"critique"]
 llm_mini = get_chat_model("recipe", temperature=0.7)
 llm_pro = get_chat_model("critique", temperature=0.3)
@@ -114,11 +109,9 @@ def get_recipe_recommendation_chain(vector_store):
     Chain A: Pantry-to-Recipe using RAG.
     Takes user ingredients, dietary preferences, and retrieves relevant recipes.
     """
-    # -----step_8:sets_up_vector_retriever_for_top_3_results---
     # k=3 retrieves the top 3 most relevant recipe chunks
     retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 3})
     
-    # Updated Prompt to include dynamic user controls
     prompt = PromptTemplate.from_template(
         "You are a helpful culinary AI. Based on the user's available ingredients, recommend a recipe and it's macros from the provided context. "
         "If they are missing a minor ingredient, suggest a smart substitution.\n\n"
@@ -131,8 +124,7 @@ def get_recipe_recommendation_chain(vector_store):
         "Recommendation:"
     )
     
-    # -----step_9:builds_rag_chain_with_context_and_prompt---
-    # Strictly modern LCEL syntax using itemgetter to route multiple variables
+    # itemgetter routes each input field to the prompt variable it fills
     rag_chain = (
         {
             "context": itemgetter("question") | retriever | format_docs, 
@@ -226,14 +218,12 @@ def get_clinical_critique_chain():
 
 # Quick test execution block
 if __name__ == "__main__":
-    # -----step_11:executes_pipeline_and_tests_rag_chain_locally---
     db = build_or_load_vector_store()
     if db:
         print(f"Vector store ready. Total vectors: {db._collection.count()}")
         print("\n--- Testing RAG Chain with Preferences ---")
         chain = get_recipe_recommendation_chain(db)
         
-        # Test our new parameters
         test_inputs = {
             "question": "I have chicken, spinach, turmeric, and rice.",
             "cuisine": "Bangladeshi",
