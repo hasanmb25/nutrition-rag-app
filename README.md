@@ -80,7 +80,9 @@ accepts images.
 
 `AI_PROVIDER=ollama` runs every AI feature on your own GPU at no cost. The
 default models (`gemma3:12b` for everything, `nomic-embed-text` for recipe
-search) fit on a 12 GB card such as an RTX 3060.
+search) fit on a 12 GB card such as an RTX 3060. On a machine with less memory
+(for example an 8 GB MacBook), pull `gemma3:4b` instead and set
+`OLLAMA_CHAT_MODEL=gemma3:4b` in that machine's `.env`; no code changes needed.
 
 1. Install Ollama from https://ollama.com/download and start it.
 2. Download the models:
@@ -96,6 +98,7 @@ search) fit on a 12 GB card such as an RTX 3060.
    AI_PROVIDER=ollama
    OLLAMA_BASE_URL=http://localhost:11434   # optional, this is the default
    FALLBACK_PROVIDER=gemini                 # used if Ollama is unavailable
+   OLLAMA_CHAT_MODEL=gemma3:12b             # optional, e.g. gemma3:4b on 8 GB RAM
    GOOGLE_API_KEY=your_google_key           # needed for the fallback
    ```
 
