@@ -27,6 +27,9 @@ class Config:
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").strip().rstrip("/")
     # Used when AI_PROVIDER=ollama but the server or a model is unavailable.
     FALLBACK_PROVIDER = os.getenv("FALLBACK_PROVIDER", "gemini").strip().lower()
+    # Local chat model used for every Ollama task. Override per machine in .env,
+    # e.g. OLLAMA_CHAT_MODEL=gemma3:4b on a laptop with 8 GB of memory.
+    OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "").strip() or "gemma3:12b"
 
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
@@ -63,13 +66,13 @@ class Config:
         },
         # Local models served by Ollama (download each with `ollama pull <name>`).
         # One multimodal model for every chat task avoids swapping models in and
-        # out of GPU memory. gemma3:12b needs ~9 GB VRAM; on a smaller GPU try
-        # "qwen2.5vl:7b" or "gemma3:4b".
+        # out of GPU memory. The default gemma3:12b needs ~9 GB VRAM; set
+        # OLLAMA_CHAT_MODEL in .env (e.g. gemma3:4b) on smaller machines.
         "ollama": {
-            "vision": "gemma3:12b",
-            "recipe": "gemma3:12b",
-            "critique": "gemma3:12b",
-            "profile": "gemma3:12b",
+            "vision": OLLAMA_CHAT_MODEL,
+            "recipe": OLLAMA_CHAT_MODEL,
+            "critique": OLLAMA_CHAT_MODEL,
+            "profile": OLLAMA_CHAT_MODEL,
             "embedding": "nomic-embed-text",
         },
     }

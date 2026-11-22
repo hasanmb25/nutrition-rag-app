@@ -227,6 +227,28 @@ class OllamaFallbackTests(unittest.TestCase):
         self.assertIn("not reachable", str(raised.exception))
         self.assertIn("GOOGLE_API_KEY", str(raised.exception))
 
+    def test_ollama_chat_model_can_be_set_from_env(self):
+        import importlib
+
+        import config
+
+        try:
+            env = {
+                "OLLAMA_CHAT_MODEL": "gemma3:4b",
+                "AI_PROVIDER": "openai",
+                "OPENAI_API_KEY": "test-openai-key",
+            }
+            with patch.dict(os.environ, env):
+                reloaded = importlib.reload(config)
+                models = reloaded.Config.MODELS["ollama"]
+                self.assertEqual(
+                    {models[task] for task in ("vision", "recipe", "critique", "profile")},
+                    {"gemma3:4b"},
+                )
+                self.assertEqual(models["embedding"], "nomic-embed-text")
+        finally:
+            importlib.reload(config)
+
     def test_other_providers_skip_the_check(self):
         with patch.object(Config, "AI_PROVIDER", "openai"), patch(
             "config.urllib.request.urlopen"
