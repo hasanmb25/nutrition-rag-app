@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from langchain_core.messages import HumanMessage
 from ai_models import get_structured_model
 
-# 1. Define our strict output schema using Pydantic
+# Output schema the vision model must fill in
 class FoodItem(BaseModel):
     food_name: str = Field(description="Name of the specific food item")
     pieces: Optional[int] = Field(default=None, description="The exact count for countable items (e.g., 2 for two eggs). Null if the item is a liquid, powder, or amorphous mass like rice.")
@@ -18,7 +18,6 @@ class FoodItem(BaseModel):
 class MealAnalysis(BaseModel):
     items: list[FoodItem] = Field(description="List of all distinct food items identified in the image")
 
-# 2. Initialize the LLM with structured output capabilities
 # Model name is set in config.Config.MODELS["<provider>"]["vision"]
 structured_vision_llm = get_structured_model("vision", MealAnalysis)
 
@@ -67,7 +66,7 @@ def analyze_meal_image(image_path: str) -> MealAnalysis:
 
 # Quick test execution block
 if __name__ == "__main__":
-    test_image_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_plate.jpg")
+    test_image_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "sample_plate.jpg")
     
     if os.path.exists(test_image_path):
         print(f"Testing vision parser with {test_image_path}...")

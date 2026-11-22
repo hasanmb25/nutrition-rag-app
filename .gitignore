@@ -6,6 +6,7 @@ env/
 # Credentials and secrets
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
 
 # Local vector database (rebuilt from data/recipes.json)
@@ -17,7 +18,7 @@ data/*.csv
 
 # Temporary uploads and test images
 temp_upload.jpg
-sample_plate.jpg
+samples/sample_plate.jpg
 *.png
 *.jpeg
 
@@ -26,6 +27,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.pytest_cache/
 
 # Editors and OS files
 .vscode/

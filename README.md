@@ -8,10 +8,14 @@ Accounts keep each user's profile and meal history separate.
 
 ```text
 .
-|-- app.py                  # Home page and Streamlit navigation
+|-- app.py                  # Sign-in, home page and Streamlit navigation
 |-- app_services.py         # Shared database and vector-store setup
+|-- frontend.py             # Shared UI helpers (headings, metrics, AI answers)
 |-- views/                  # Dashboard, meal logging, and recipe pages
 |-- data/recipes.json       # Recipe data used to build the vector database
+|-- samples/                # Example meal photos for trying photo analysis
+|-- scripts/                # Data cleaning and demo-account seeding
+|-- tests/                  # Unit tests (python -m unittest discover tests)
 |-- database.py             # MySQL setup and meal logging
 |-- account_security.py     # Profile validation and password hashing
 |-- nutrition_estimates.py  # AI profile explanation and numeric estimates
@@ -25,9 +29,10 @@ Accounts keep each user's profile and meal history separate.
 
 ## Setup
 
-Requirements: Python 3.10+, a running MySQL server, and one AI key: an OpenAI
-API key, a free Google Gemini API key (https://aistudio.google.com/apikey), or a
-Hugging Face token with the "Inference Providers" permission.
+Requirements: Python 3.10+, a running MySQL server, and one AI option: an OpenAI
+API key, a free Google Gemini API key (https://aistudio.google.com/apikey), a
+Hugging Face token with the "Inference Providers" permission, or free local
+models through Ollama (see below).
 
 Create and activate a virtual environment:
 
@@ -133,8 +138,8 @@ shows a clearly labeled midpoint of the male/female Mifflin-St Jeor estimates
 instead of inferring sex from gender identity.
 
 Nutrify calculates BMI, BMR, target-weight range, goal, and daily calorie
-target using local formulas, then uses `gpt-4o-mini` with `OPENAI_API_KEY` to
-explain those values. This keeps numerical results consistent and available
+target using local formulas, then uses the active provider's `profile` model
+(see `Config.MODELS`) to explain those values. This keeps numerical results consistent and available
 even if the model's calculation differs or the AI explanation is temporarily
 unavailable. Users must consent during account creation. The model receives
 age, height, weight, activity level, and the optional BMR sex input; it does

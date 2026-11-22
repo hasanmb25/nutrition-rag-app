@@ -97,30 +97,24 @@ if uploaded_file is not None:
                     icon=":material/restaurant:",
                 )
                 for index, item in enumerate(analysis.items):
-                    # 1. Conditionally add the piece count to the expander title
+                    # Countable foods (eggs, slices) show their piece count in the title.
                     piece_label = f"{item.pieces} pieces, " if item.pieces is not None else ""
                     expander_title = f"{item.food_name} ({piece_label}{item.weight_g}g)"
 
                     with st.expander(
                         expander_title, expanded=index == 0, icon=":material/restaurant:"
                     ):
-                        # 2. Build the metrics list dynamically so "Count" only shows if it exists
-                        metrics = []
-                        # if item.pieces is not None:
-                        #     metrics.append(("Count", str(item.pieces)))
-                        
-                        metrics.extend([
-                            ("Serving", f"{item.weight_g} g"),
-                            ("Calories", f"{item.calories} kcal"),
-                            ("Protein", f"{item.protein} g"),
-                            ("Carbs", f"{item.carbs} g"),
-                            ("Fat", f"{item.fat} g"),
-                        ])
-                        
-                        render_metric_row(metrics)
+                        render_metric_row(
+                            [
+                                ("Serving", f"{item.weight_g} g"),
+                                ("Calories", f"{item.calories} kcal"),
+                                ("Protein", f"{item.protein} g"),
+                                ("Carbs", f"{item.carbs} g"),
+                                ("Fat", f"{item.fat} g"),
+                            ]
+                        )
 
                         try:
-                            # Note: database.log_meal currently doesn't accept item.pieces!
                             database.log_meal(
                                 user_id,
                                 item.food_name,
