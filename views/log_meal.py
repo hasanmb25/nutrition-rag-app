@@ -21,11 +21,13 @@ render_page_intro(
     "Log a meal from a photo",
     "Upload a clear photo of your plate. Nutrify will identify foods, estimate portions, and calculate macros.",
     icon=":material/add_a_photo:",
+    image="meal",
 )
 
 saved_message = st.session_state.pop("meal_saved_message", None)
 if saved_message:
     st.success(saved_message, icon=":material/check_circle:")
+    st.balloons()
 
 upload_panel, guide_panel = st.columns([3, 2], vertical_alignment="top")
 with upload_panel:

@@ -4,6 +4,7 @@ from ai_models import describe_ai_error
 from app_services import load_vector_store
 from frontend import (
     render_ai_answer,
+    render_empty_state,
     render_page_intro,
     render_section_heading,
     render_user_prompt,
@@ -17,6 +18,7 @@ render_page_intro(
     "Pantry-to-recipe recommender",
     "Tell the AI what you have on hand, then refine the recommendation by cuisine and dietary goal.",
     icon=":material/menu_book:",
+    image="recipe",
 )
 
 brief_panel, answer_panel = st.columns([2, 3], vertical_alignment="top")
@@ -118,6 +120,6 @@ with answer_panel:
                                 {"prompt": prompt_text, "answer": response, "caption": caption}
                             )
         elif not st.session_state["recipe_conversation"]:
-            st.caption(
+            render_empty_state(
                 "Your recipe suggestions will appear here. Start by listing a few ingredients."
             )

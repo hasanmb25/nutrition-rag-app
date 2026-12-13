@@ -5,8 +5,16 @@ application logic. It keeps the visual system consistent across Streamlit pages.
 """
 
 from collections.abc import Sequence
+from pathlib import Path
 
 import streamlit as st
+
+ASSETS_DIR = Path(__file__).parent / "assets"
+
+
+def illustration(name: str) -> str:
+    """Return the path to a bundled SVG illustration in ``assets/``."""
+    return str(ASSETS_DIR / f"{name}.svg")
 
 
 def render_global_styles() -> None:
@@ -52,19 +60,43 @@ def render_global_styles() -> None:
 
 
 def render_brand() -> None:
-    """Render the compact app identity row above the active view."""
+    """Render the app logo and the compact identity row above the active view."""
+    st.logo(illustration("logo"), icon_image=illustration("logo"), size="large")
     with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-        st.markdown(":material/nutrition: **Nutrify**", width="content")
+        st.image(illustration("logo"), width=28)
+        st.markdown("**Nutrify**", width="content")
         st.badge("Nutrition intelligence", color="green", width="content")
 
 
 def render_page_intro(
-    eyebrow: str, title: str, description: str, *, icon: str
+    eyebrow: str,
+    title: str,
+    description: str,
+    *,
+    icon: str,
+    image: str | None = None,
 ) -> None:
-    """Render the page's single h1 with a short eyebrow and summary line."""
-    st.badge(eyebrow, color="orange")
-    st.title(title, icon=icon)
-    st.caption(description)
+    """Render the page's single h1 with an eyebrow, summary and optional illustration."""
+    if image is None:
+        st.badge(eyebrow, color="orange")
+        st.title(title, icon=icon)
+        st.caption(description)
+        return
+
+    text_column, image_column = st.columns([4, 1], vertical_alignment="center")
+    with text_column:
+        st.badge(eyebrow, color="orange")
+        st.title(title, icon=icon)
+        st.caption(description)
+    with image_column:
+        st.image(illustration(image), width=220)
+
+
+def render_empty_state(message: str) -> None:
+    """Show a friendly illustration with a short message when there is no data yet."""
+    with st.container(horizontal_alignment="center"):
+        st.image(illustration("empty_plate"), width=200)
+        st.caption(message, text_alignment="center")
 
 
 def render_section_heading(
