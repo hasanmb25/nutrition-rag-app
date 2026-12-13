@@ -1,5 +1,6 @@
 import streamlit as st
 
+from ai_models import describe_ai_error
 from app_services import load_vector_store
 from frontend import (
     render_ai_answer,
@@ -8,7 +9,6 @@ from frontend import (
     render_user_prompt,
 )
 
-# UI-only history so earlier answers survive reruns on this page.
 if "recipe_conversation" not in st.session_state:
     st.session_state["recipe_conversation"] = []
 
@@ -81,9 +81,12 @@ with answer_panel:
                 with st.spinner(
                     f"Searching ChromaDB and formulating a {selected_cuisine} recipe..."
                 ):
-                    vector_store = load_vector_store()
+                    try:
+                        vector_store = load_vector_store()
+                    except Exception as error:
+                        print(f"Recipe database failed to load: {error!r}")
+                        vector_store = None
                     if vector_store is None:
-                        # Don't cache the failure, so the next click tries again.
                         load_vector_store.clear()
                         st.error(
                             "The recipe database could not be built. If you are on a free "
@@ -94,19 +97,26 @@ with answer_panel:
 
                         recipe_chain = rag_chain.get_recipe_recommendation_chain(vector_store)
 
-                        response = recipe_chain.invoke(
-                            {
-                                "question": user_ingredients,
-                                "cuisine": selected_cuisine,
-                                "diet_goal": selected_diet,
-                            }
-                        )
-
-                        caption = "Generated from the ingredients and preferences you provided."
-                        render_ai_answer(response, caption=caption)
-                        st.session_state["recipe_conversation"].append(
-                            {"prompt": prompt_text, "answer": response, "caption": caption}
-                        )
+                        try:
+                            response = recipe_chain.invoke(
+                                {
+                                    "question": user_ingredients,
+                                    "cuisine": selected_cuisine,
+                                    "diet_goal": selected_diet,
+                                }
+                            )
+                        except Exception as error:
+                            print(f"Recipe recommendation failed: {error!r}")
+                            st.error(
+                                f"Could not generate a recipe. {describe_ai_error(error)}",
+                                icon=":material/error:",
+                            )
+                        else:
+                            caption = "Generated from the ingredients and preferences you provided."
+                            render_ai_answer(response, caption=caption)
+                            st.session_state["recipe_conversation"].append(
+                                {"prompt": prompt_text, "answer": response, "caption": caption}
+                            )
         elif not st.session_state["recipe_conversation"]:
             st.caption(
                 "Your recipe suggestions will appear here. Start by listing a few ingredients."

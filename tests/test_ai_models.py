@@ -56,7 +56,7 @@ class ModelSelectionTests(unittest.TestCase):
             self.assertEqual(model.openai_api_key.get_secret_value(), "test-google-key")
             embeddings = ai_models.get_embeddings()
             self.assertIsInstance(embeddings, ai_models.PacedEmbeddings)
-            self.assertLessEqual(embeddings.batch_size, 100)  # free tier: 100/minute
+            self.assertLessEqual(embeddings.batch_size, 100)
             self.assertEqual(embeddings.inner.openai_api_base, ai_models.GEMINI_URL)
             self.assertFalse(embeddings.inner.check_embedding_ctx_length)
 

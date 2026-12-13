@@ -313,6 +313,44 @@ def log_meal(
         conn.close()
 
 
+def log_meals(user_id, items):
+    """Insert several meal items for one user in a single transaction."""
+    if not items:
+        return 0
+    conn = get_connection()
+    cursor = None
+    try:
+        cursor = conn.cursor()
+        cursor.executemany(
+            """
+            INSERT INTO daily_logs
+                (user_id, food_name, weight_g, calories, protein, carbs, fat)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            [
+                (
+                    user_id,
+                    item["food_name"],
+                    item["weight_g"],
+                    item["calories"],
+                    item["protein"],
+                    item["carbs"],
+                    item["fat"],
+                )
+                for item in items
+            ],
+        )
+        conn.commit()
+        return len(items)
+    except Error:
+        conn.rollback()
+        raise
+    finally:
+        if cursor is not None:
+            cursor.close()
+        conn.close()
+
+
 def get_today_totals(user_id):
     """Fetch aggregated macros for this user's current day."""
     conn = get_connection()

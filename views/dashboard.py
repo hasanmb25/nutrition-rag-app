@@ -3,7 +3,7 @@ from mysql.connector import Error as MySQLError
 
 import database
 import rag_chain
-from ai_models import provider_label
+from ai_models import describe_ai_error, provider_label
 from app_services import initialize_database
 from frontend import (
     render_ai_answer,
@@ -78,7 +78,6 @@ except MySQLError as error:
     st.error(f"Unable to load today's nutrition totals: {error}")
     st.stop()
 
-# Today at a glance: the numbers people check most, above the fold.
 with st.container(horizontal=True, vertical_alignment="center", gap="small"):
     st.metric(
         "Calories today",
@@ -141,16 +140,25 @@ with today_tab:
     if generate_report:
         with st.spinner("Generating your report..."):
             critique_chain = rag_chain.get_clinical_critique_chain()
-            report = critique_chain.invoke(
-                {
-                    "calories": totals["calories"],
-                    "protein": totals["protein"],
-                    "carbs": totals["carbs"],
-                    "fat": totals["fat"],
-                    "daily_calorie_target": assessment["daily_calorie_limit_kcal"],
-                    "goal": assessment["goal"],
-                }
-            )
+            try:
+                report = critique_chain.invoke(
+                    {
+                        "calories": totals["calories"],
+                        "protein": totals["protein"],
+                        "carbs": totals["carbs"],
+                        "fat": totals["fat"],
+                        "daily_calorie_target": assessment["daily_calorie_limit_kcal"],
+                        "goal": assessment["goal"],
+                    }
+                )
+            except Exception as error:
+                print(f"Nutrition report failed: {error!r}")
+                report = None
+                st.error(
+                    f"Could not generate the nutrition report. {describe_ai_error(error)}",
+                    icon=":material/error:",
+                )
+    if generate_report and report is not None:
         with st.container(border=True):
             render_ai_answer(
                 report,

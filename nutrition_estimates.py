@@ -100,7 +100,6 @@ Mention that the BMI-based goal and calorie target are approximate.
             ("human", "{profile}"),
         ]
     )
-    # Model name is set in config.Config.MODELS["<provider>"]["profile"]
     model = get_structured_model("profile", NutritionExplanation)
     try:
         result = (prompt_template | model).invoke(
