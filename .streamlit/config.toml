@@ -1,7 +1,4 @@
 [theme]
-# NutritionRAG design system (design-system/nutritionrag/MASTER.md):
-# flat style, healthy green + macro orange, Lora headings + Raleway body.
-# Light and dark variants keep Streamlit's built-in theme switcher available.
 font = "Raleway:https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap"
 headingFont = "Lora:https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&display=swap"
 codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
@@ -12,7 +9,6 @@ headingFontWeights = [700, 600, 600, 600, 600, 600]
 metricValueFontSize = "1.75rem"
 metricValueFontWeight = 600
 codeFontSize = "0.875rem"
-# MASTER: 12px cards, 8px buttons/inputs.
 baseRadius = "12px"
 buttonRadius = "8px"
 showWidgetBorder = true
@@ -20,8 +16,6 @@ showSidebarBorder = true
 linkUnderline = false
 
 [theme.light]
-# MASTER primary #059669 only reaches 3.8:1 against Streamlit's white button
-# text, so the next emerald step (#047857, 5.5:1) is used for primaryColor.
 primaryColor = "#047857"
 backgroundColor = "#ECFDF5"
 secondaryBackgroundColor = "#FFFFFF"
@@ -45,7 +39,6 @@ yellowColor = "#A16207"
 violetColor = "#6D28D9"
 grayColor = "#475569"
 grayTextColor = "#475569"
-# Protein / carbs / fat keep stable hues across charts.
 chartCategoricalColors = ["#059669", "#EA580C", "#0369A1", "#A16207", "#6D28D9", "#DC2626"]
 chartSequentialColors = ["#ECFDF5", "#D1FAE5", "#A7F3D0", "#6EE7B7", "#34D399", "#10B981", "#059669", "#047857", "#065F46", "#064E3B"]
 

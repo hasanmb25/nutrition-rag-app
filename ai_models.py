@@ -8,16 +8,17 @@ import re
 import time
 
 import numpy as np
+import openai
 from langchain_core.embeddings import Embeddings
+from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import SystemMessage
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.runnables import RunnableLambda
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from pydantic import ValidationError
 
 from config import Config
 
-# Gemini, Hugging Face and Ollama all expose OpenAI-compatible endpoints, so the
-# same LangChain client works for every provider; only the URL and key change.
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 HF_ROUTER_URL = "https://router.huggingface.co/v1"
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +29,6 @@ PROVIDER_LABELS = {
     "huggingface": "Hugging Face",
     "ollama": "Ollama (local)",
 }
-# Ollama ignores the key, but the OpenAI client requires a non-empty one.
 OLLAMA_PLACEHOLDER_KEY = "ollama"
 
 
@@ -39,6 +39,26 @@ def provider_label():
 def provider_status():
     """(active provider label, reason Ollama was skipped or None) for the UI."""
     return provider_label(), Config.FALLBACK_REASON
+
+
+def describe_ai_error(error):
+    """A short, user-facing explanation of why an AI request failed."""
+    provider = provider_label()
+    if isinstance(error, openai.APITimeoutError):
+        return f"{provider} took too long to respond. Please try again."
+    if isinstance(error, openai.APIConnectionError):
+        return f"Could not reach {provider}. Check the connection and try again."
+    if isinstance(error, openai.RateLimitError):
+        return f"{provider} is rate-limiting requests right now. Wait a minute and try again."
+    if isinstance(error, (openai.AuthenticationError, openai.PermissionDeniedError)):
+        return f"{provider} rejected the API key. Check the key in the .env file."
+    if isinstance(error, openai.NotFoundError):
+        return f"The configured {provider} model was not found. Check the model names in config.py."
+    if isinstance(error, (OutputParserException, ValidationError)):
+        return "The AI response was not in the expected format. Please try again."
+    if isinstance(error, openai.APIStatusError):
+        return f"{provider} returned an error (HTTP {error.status_code}). Please try again."
+    return "The AI request failed unexpectedly. Details are in the terminal."
 
 
 def ollama_url():
@@ -71,8 +91,6 @@ def get_chat_model(task, temperature=0.0):
         base_url=base_url,
         temperature=temperature,
         max_retries=2,
-        # seconds; stops a slow model from freezing the app. Local models get
-        # longer because the first call also loads the model into GPU memory.
         timeout=180 if Config.AI_PROVIDER == "ollama" else 90,
     )
 
@@ -83,8 +101,6 @@ def get_structured_model(task, schema):
     if Config.AI_PROVIDER == "openai":
         return llm.with_structured_output(schema)
 
-    # Other providers' support for OpenAI tool/JSON-schema calling varies, so ask
-    # for JSON in the prompt and parse it with Pydantic instead.
     parser = PydanticOutputParser(pydantic_object=schema)
     instructions = SystemMessage(
         content="Respond with only a JSON object and no other text.\n"
@@ -109,7 +125,7 @@ class HuggingFaceInferenceEmbeddings(Embeddings):
 
     def _embed(self, text):
         vector = np.asarray(self.client.feature_extraction(text, model=self.model), dtype=float)
-        while vector.ndim > 1:  # token-level output: mean-pool to one vector
+        while vector.ndim > 1:
             vector = vector.mean(axis=0)
         norm = np.linalg.norm(vector)
         return (vector / norm if norm else vector).tolist()
@@ -150,7 +166,7 @@ def get_embeddings():
             model=model_name("embedding"),
             api_key=OLLAMA_PLACEHOLDER_KEY,
             base_url=ollama_url(),
-            check_embedding_ctx_length=False,  # send text, not OpenAI token IDs
+            check_embedding_ctx_length=False,
         )
     if Config.AI_PROVIDER == "huggingface":
         return HuggingFaceInferenceEmbeddings(model_name("embedding"), Config.HF_TOKEN)
@@ -159,7 +175,7 @@ def get_embeddings():
             model=model_name("embedding"),
             api_key=Config.GOOGLE_API_KEY,
             base_url=GEMINI_URL,
-            check_embedding_ctx_length=False,  # send text, not OpenAI token IDs
+            check_embedding_ctx_length=False,
             chunk_size=90,
             max_retries=6,
         )
@@ -171,7 +187,7 @@ def chroma_dir():
     """Vector DB folder. Each embedding model needs its own folder (sizes differ)."""
     embedding_model = model_name("embedding")
     if Config.AI_PROVIDER == "openai" and embedding_model == "text-embedding-3-small":
-        return os.path.join(PROJECT_DIR, "chroma_db")  # the original index
+        return os.path.join(PROJECT_DIR, "chroma_db")
     prefix = {"openai": "openai", "gemini": "gemini", "huggingface": "hf", "ollama": "ollama"}[
         Config.AI_PROVIDER
     ]

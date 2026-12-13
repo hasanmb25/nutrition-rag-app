@@ -5,7 +5,6 @@ import urllib.request
 
 from dotenv import load_dotenv
 
-# Load variables from .env into the environment
 load_dotenv()
 
 SUPPORTED_PROVIDERS = ("openai", "gemini", "huggingface", "ollama")
@@ -14,21 +13,12 @@ SUPPORTED_PROVIDERS = ("openai", "gemini", "huggingface", "ollama")
 class Config:
     """Central configuration class to hold and validate environment variables."""
 
-    # Which AI service powers every feature: "openai", "gemini", "huggingface"
-    # or "ollama" (free local models). Set AI_PROVIDER in .env and restart
-    # Streamlit to switch. AI_PROVIDER holds the provider actually in use, which
-    # can differ from REQUESTED_PROVIDER when Ollama is unavailable at startup.
     AI_PROVIDER = os.getenv("AI_PROVIDER", "openai").strip().lower()
     REQUESTED_PROVIDER = AI_PROVIDER
     FALLBACK_REASON = None
 
-    # Ollama server. Point this at another PC on your network to use its GPU,
-    # e.g. http://192.168.1.20:11434
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").strip().rstrip("/")
-    # Used when AI_PROVIDER=ollama but the server or a model is unavailable.
     FALLBACK_PROVIDER = os.getenv("FALLBACK_PROVIDER", "gemini").strip().lower()
-    # Local chat model used for every Ollama task. Override per machine in .env,
-    # e.g. OLLAMA_CHAT_MODEL=gemma3:4b on a laptop with 8 GB of memory.
     OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "").strip() or "gemma3:12b"
 
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -39,15 +29,12 @@ class Config:
         or os.getenv("HUGGINGFACE_API_KEY")
     )
 
-    # >>> SWAP MODELS HERE <<<
-    # Change a model by editing its name below, then restart the app.
-    # Changing an "embedding" model builds a new recipe vector database on next run.
     MODELS = {
         "openai": {
-            "vision": "gpt-4o-mini",      # meal photo analysis
-            "recipe": "gpt-4o-mini",      # pantry-to-recipe recommendations
-            "critique": "gpt-4o",         # dashboard nutrition report
-            "profile": "gpt-4o-mini",     # profile estimate explanation
+            "vision": "gpt-4o-mini",
+            "recipe": "gpt-4o-mini",
+            "critique": "gpt-4o",
+            "profile": "gpt-4o-mini",
             "embedding": "text-embedding-3-small",
         },
         "gemini": {
@@ -64,10 +51,6 @@ class Config:
             "profile": "meta-llama/Llama-3.1-8B-Instruct",
             "embedding": "BAAI/bge-small-en-v1.5",
         },
-        # Local models served by Ollama (download each with `ollama pull <name>`).
-        # One multimodal model for every chat task avoids swapping models in and
-        # out of GPU memory. The default gemma3:12b needs ~9 GB VRAM; set
-        # OLLAMA_CHAT_MODEL in .env (e.g. gemma3:4b) on smaller machines.
         "ollama": {
             "vision": OLLAMA_CHAT_MODEL,
             "recipe": OLLAMA_CHAT_MODEL,
@@ -77,7 +60,6 @@ class Config:
         },
     }
 
-    # MySQL Settings - defaulting to localhost if not explicitly set
     MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
     MYSQL_USER = os.getenv("MYSQL_USER", "root")
     MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
@@ -149,7 +131,5 @@ class Config:
             raise ValueError("CRITICAL ERROR: MYSQL_USER is missing from the .env file.")
 
 
-# Pick the provider (Ollama falls back if unavailable), then make sure the
-# environment is healthy. Runs once when the app starts.
 Config.resolve_provider()
 Config.validate()

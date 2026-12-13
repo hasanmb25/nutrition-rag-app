@@ -21,6 +21,10 @@ class FakeCursor:
         self.last_query = query
         self.executed.append((query, params))
 
+    def executemany(self, query, rows):
+        self.last_query = query
+        self.executed.extend((query, row) for row in rows)
+
     def fetchone(self):
         if "SELECT COUNT(*) FROM users" in self.last_query:
             return (self.user_count,)
@@ -83,6 +87,21 @@ class DatabaseAccountScopeTests(unittest.TestCase):
         query, params = cursor.executed[0]
         self.assertIn("(user_id, food_name", query)
         self.assertEqual(params[0], 17)
+        self.assertTrue(connection.committed)
+
+    def test_log_meals_saves_every_item_in_one_commit(self):
+        cursor = FakeCursor()
+        connection = FakeConnection(cursor)
+        items = [
+            {"food_name": "Rice", "weight_g": 150, "calories": 195, "protein": 4, "carbs": 42, "fat": 0.5},
+            {"food_name": "Egg", "weight_g": 50, "calories": 70, "protein": 6, "carbs": 0.5, "fat": 5},
+        ]
+
+        with patch("database.get_connection", return_value=connection):
+            saved = database.log_meals(17, items)
+
+        self.assertEqual(saved, 2)
+        self.assertEqual([params[:2] for _, params in cursor.executed], [(17, "Rice"), (17, "Egg")])
         self.assertTrue(connection.committed)
 
     def test_first_account_claims_existing_unowned_logs(self):
