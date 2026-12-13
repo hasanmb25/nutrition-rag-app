@@ -1,3 +1,4 @@
+import altair as alt
 import streamlit as st
 from mysql.connector import Error as MySQLError
 
@@ -7,6 +8,7 @@ from ai_models import describe_ai_error, provider_label
 from app_services import initialize_database
 from frontend import (
     render_ai_answer,
+    render_empty_state,
     render_metric_row,
     render_page_intro,
     render_section_heading,
@@ -66,6 +68,7 @@ render_page_intro(
     f"Nutrition dashboard for {profile['username']}",
     "Formula-based and AI-explained wellness estimates, not medical advice or a diagnosis.",
     icon=":material/monitoring:",
+    image="dashboard",
 )
 if assessment_save_warning:
     st.warning(assessment_save_warning, icon=":material/warning:")
@@ -96,6 +99,21 @@ with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         border=True,
     )
 
+calorie_target = float(assessment["daily_calorie_limit_kcal"] or 0)
+calories_eaten = float(totals["calories"] or 0)
+target_share = calories_eaten / calorie_target if calorie_target else 0.0
+if target_share > 1:
+    progress_text = (
+        f":material/local_fire_department: {calories_eaten:.0f} of {calorie_target:.0f} kcal "
+        f"eaten today, :orange[{calories_eaten - calorie_target:.0f} kcal over your target]"
+    )
+else:
+    progress_text = (
+        f":material/local_fire_department: {calories_eaten:.0f} of {calorie_target:.0f} kcal "
+        f"eaten today, :green[{calorie_target - calories_eaten:.0f} kcal left]"
+    )
+st.progress(min(target_share, 1.0), text=progress_text)
+
 today_tab, profile_tab, history_tab = st.tabs(
     [
         ":material/today: Today",
@@ -113,17 +131,63 @@ with today_tab:
                 "Grams of protein, carbohydrates and fat logged today.",
                 icon=":material/bar_chart:",
             )
-            st.bar_chart(
-                [
-                    {"Macronutrient": "Protein", "Grams": totals["protein"]},
-                    {"Macronutrient": "Carbohydrates", "Grams": totals["carbs"]},
-                    {"Macronutrient": "Fat", "Grams": totals["fat"]},
-                ],
-                x="Macronutrient",
-                y="Grams",
-                x_label="Macronutrient",
-                y_label="Grams logged today",
-            )
+            macro_grams = [
+                {"Macronutrient": "Protein", "Grams": float(totals["protein"] or 0), "kcal per g": 4},
+                {"Macronutrient": "Carbs", "Grams": float(totals["carbs"] or 0), "kcal per g": 4},
+                {"Macronutrient": "Fat", "Grams": float(totals["fat"] or 0), "kcal per g": 9},
+            ]
+            for row in macro_grams:
+                row["Calories"] = row["Grams"] * row["kcal per g"]
+
+            if not any(row["Grams"] for row in macro_grams):
+                render_empty_state(
+                    "Nothing logged yet today. Log a meal to see your macro balance."
+                )
+            else:
+                macro_order = ["Protein", "Carbs", "Fat"]
+
+                def macro_color(legend=None):
+                    return alt.Color(
+                        "Macronutrient:N",
+                        sort=macro_order,
+                        scale=alt.Scale(domain=macro_order),
+                        legend=legend,
+                    )
+
+                macro_data = alt.Data(values=macro_grams)
+                bar_column, donut_column = st.columns([3, 2], vertical_alignment="center")
+                with bar_column:
+                    st.altair_chart(
+                        alt.Chart(macro_data)
+                        .mark_bar(cornerRadiusEnd=6)
+                        .encode(
+                            x=alt.X("Grams:Q", title="Grams logged today"),
+                            y=alt.Y("Macronutrient:N", sort=macro_order, title=None),
+                            color=macro_color(),
+                            tooltip=[
+                                alt.Tooltip("Macronutrient:N"),
+                                alt.Tooltip("Grams:Q", format=".1f", title="g"),
+                            ],
+                        )
+                        .properties(height=220),
+                    )
+                with donut_column:
+                    st.caption("Share of calories", text_alignment="center")
+                    st.altair_chart(
+                        alt.Chart(macro_data)
+                        .mark_arc(innerRadius=50, cornerRadius=4, padAngle=0.02)
+                        .encode(
+                            theta=alt.Theta("Calories:Q", stack=True),
+                            color=macro_color(
+                                alt.Legend(orient="bottom", title=None, direction="horizontal")
+                            ),
+                            tooltip=[
+                                alt.Tooltip("Macronutrient:N"),
+                                alt.Tooltip("Calories:Q", format=".0f", title="kcal"),
+                            ],
+                        )
+                        .properties(height=220),
+                    )
     with critique_panel:
         with st.container(border=True):
             render_section_heading(
@@ -220,7 +284,4 @@ with history_tab:
                         y_label="Calories",
                     )
         else:
-            st.info(
-                "Your meals will appear here after you log them.",
-                icon=":material/info:",
-            )
+            render_empty_state("Your meals will appear here after you log them.")

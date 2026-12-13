@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Illustration of a nutrition chart with fruit">
+  <path d="M20 90 C14 40 70 10 130 14 C196 18 232 60 224 104 C216 150 168 174 116 170 C60 166 26 136 20 90 Z" fill="#10B981" opacity="0.16"/>
+  <circle cx="30" cy="40" r="4" fill="#FACC15"/>
+  <circle cx="214" cy="30" r="4" fill="#38BDF8"/>
+  <path d="M206 120 l4 -9 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 Z" fill="#FB923C"/>
+
+  <!-- chart card -->
+  <rect x="44" y="36" width="132" height="104" rx="12" fill="#FFFFFF" stroke="#CDE6DC" stroke-width="2"/>
+  <rect x="58" y="48" width="44" height="6" rx="3" fill="#CDE6DC"/>
+  <!-- bars -->
+  <rect x="60" y="92" width="18" height="36" rx="4" fill="#EA580C"/>
+  <rect x="86" y="72" width="18" height="56" rx="4" fill="#0369A1"/>
+  <rect x="112" y="100" width="18" height="28" rx="4" fill="#FACC15"/>
+  <line x1="56" y1="129" x2="136" y2="129" stroke="#CDE6DC" stroke-width="2"/>
+  <!-- donut -->
+  <circle cx="154" cy="66" r="13" fill="none" stroke="#D1FAE5" stroke-width="7"/>
+  <circle cx="154" cy="66" r="13" fill="none" stroke="#059669" stroke-width="7" stroke-dasharray="56 82" transform="rotate(-90 154 66)"/>
+  <!-- trend line -->
+  <polyline points="142,118 150,108 158,112 166,96" fill="none" stroke="#6D28D9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- apple -->
+  <g transform="translate(164 118)">
+    <path d="M20 10 C12 3 0 7 1 20 C2 32 12 40 20 36 C28 40 38 32 39 20 C40 7 28 3 20 10 Z" fill="#DC2626"/>
+    <path d="M20 10 C20 6 21 3 23 1" stroke="#7C4A1E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M22 5 C27 0 34 1 35 4 C31 8 26 8 22 5 Z" fill="#059669"/>
+  </g>
+  <!-- carrot -->
+  <g transform="translate(18 108) rotate(-35 20 30)">
+    <path d="M14 14 L26 14 L20 56 Z" fill="#EA580C"/>
+    <path d="M17 24 H22 M18 34 H22" stroke="#C2410C" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20 14 C16 4 12 2 10 2 M20 14 C20 4 22 0 24 0 M20 14 C24 6 28 4 30 4" stroke="#059669" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

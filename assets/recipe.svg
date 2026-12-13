@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Illustration of a cooking pot with vegetables">
+  <path d="M20 90 C14 40 70 10 130 14 C196 18 232 60 224 104 C216 150 168 174 116 170 C60 166 26 136 20 90 Z" fill="#C4B5FD" opacity="0.22"/>
+  <circle cx="30" cy="40" r="4" fill="#FACC15"/>
+  <circle cx="216" cy="44" r="4" fill="#F87171"/>
+  <path d="M32 132 l4 -9 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 Z" fill="#38BDF8"/>
+
+  <!-- steam -->
+  <g stroke="#10B981" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8">
+    <path d="M96 58 C88 48 104 42 96 30"/>
+    <path d="M120 54 C112 42 128 36 120 22"/>
+    <path d="M144 58 C136 48 152 42 144 30"/>
+  </g>
+
+  <!-- veggies peeking out -->
+  <ellipse cx="100" cy="74" rx="16" ry="8" fill="#34D399" transform="rotate(-20 100 74)"/>
+  <circle cx="132" cy="72" r="10" fill="#DC2626"/>
+  <circle cx="129" cy="69" r="3" fill="#FCA5A5"/>
+  <rect x="146" y="58" width="9" height="26" rx="4.5" fill="#EA580C" transform="rotate(25 150 71)"/>
+
+  <!-- pot -->
+  <rect x="62" y="78" width="116" height="16" rx="8" fill="#C2410C"/>
+  <path d="M70 92 H170 V132 C170 146 160 154 146 154 H94 C80 154 70 146 70 132 Z" fill="#EA580C"/>
+  <path d="M82 108 H158" stroke="#FDBA74" stroke-width="6" stroke-linecap="round"/>
+  <rect x="44" y="100" width="28" height="10" rx="5" fill="#C2410C"/>
+  <rect x="168" y="100" width="28" height="10" rx="5" fill="#C2410C"/>
+
+  <!-- spoon -->
+  <g transform="rotate(30 196 120)">
+    <rect x="193" y="96" width="6" height="52" rx="3" fill="#92400E"/>
+    <ellipse cx="196" cy="94" rx="9" ry="12" fill="#B45309"/>
+  </g>
+  <!-- lemon -->
+  <g transform="translate(20 70)">
+    <circle cx="16" cy="16" r="16" fill="#FACC15"/>
+    <circle cx="16" cy="16" r="11" fill="#FEF08A"/>
+    <path d="M16 5 V27 M5 16 H27" stroke="#FACC15" stroke-width="2"/>
+  </g>
+  <ellipse cx="120" cy="164" rx="56" ry="6" fill="#0F172A" opacity="0.08"/>
+</svg>

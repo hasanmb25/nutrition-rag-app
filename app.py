@@ -10,7 +10,7 @@ from account_security import (
 )
 from ai_models import provider_label, provider_status
 from app_services import initialize_database
-from frontend import render_brand, render_global_styles, render_page_intro
+from frontend import illustration, render_brand, render_global_styles, render_page_intro
 
 st.set_page_config(
     page_title="Nutrify | Nutrition intelligence",
@@ -30,27 +30,32 @@ def render_home():
         f"Welcome, {st.session_state.get('username', 'Nutrify user')}. "
         "Your account keeps your meal history private.",
         icon=":material/grid_view:",
+        image="hero_bowl",
     )
 
     destinations = [
         (
             dashboard_page,
+            "dashboard",
             "View your health estimates, daily calories and macros, and generate a nutrition critique.",
         ),
         (
             meal_page,
+            "meal",
             "Upload a meal photo and let AI estimate its nutrition.",
         ),
         (
             recipe_page,
+            "recipe",
             "Find recipe ideas based on your ingredients and dietary preferences.",
         ),
     ]
 
     st.subheader("Where to next", icon=":material/explore:")
     columns = st.columns(3, vertical_alignment="top", border=True)
-    for column, (page, description) in zip(columns, destinations):
+    for column, (page, image, description) in zip(columns, destinations):
         with column:
+            st.image(illustration(image), width="stretch")
             st.markdown(f"#### {page.icon} {page.title}")
             st.write(description)
             st.page_link(
@@ -217,6 +222,7 @@ def render_authentication():
 
     with context_panel:
         with st.container(border=True):
+            st.image(illustration("hero_bowl"), width="stretch")
             st.subheader("One workspace", icon=":material/monitoring:")
             st.write(
                 "Bring your meal history, image analysis, recipe discovery, and daily nutrition into one private view."

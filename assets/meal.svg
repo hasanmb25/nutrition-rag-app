@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Illustration of a phone camera framing a plate of food">
+  <path d="M20 90 C14 40 70 10 130 14 C196 18 232 60 224 104 C216 150 168 174 116 170 C60 166 26 136 20 90 Z" fill="#FB923C" opacity="0.16"/>
+  <circle cx="26" cy="46" r="4" fill="#38BDF8"/>
+  <circle cx="218" cy="140" r="5" fill="#C4B5FD"/>
+  <path d="M202 34 l4 -9 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 Z" fill="#FACC15"/>
+
+  <!-- phone -->
+  <rect x="62" y="18" width="116" height="148" rx="18" fill="#0F172A"/>
+  <rect x="70" y="30" width="100" height="124" rx="10" fill="#ECFDF5"/>
+  <rect x="106" y="22" width="28" height="4" rx="2" fill="#334155"/>
+
+  <!-- plate on screen -->
+  <circle cx="120" cy="92" r="40" fill="#FFFFFF" stroke="#CDE6DC" stroke-width="2"/>
+  <circle cx="120" cy="92" r="31" fill="none" stroke="#E1F2ED" stroke-width="2"/>
+  <!-- rice -->
+  <ellipse cx="106" cy="102" rx="18" ry="12" fill="#FEF3C7"/>
+  <circle cx="100" cy="100" r="1.6" fill="#FDE68A"/>
+  <circle cx="110" cy="104" r="1.6" fill="#FDE68A"/>
+  <circle cx="106" cy="97" r="1.6" fill="#FDE68A"/>
+  <!-- drumstick -->
+  <g transform="rotate(-30 132 78)">
+    <ellipse cx="132" cy="78" rx="14" ry="10" fill="#C2410C"/>
+    <ellipse cx="129" cy="75" rx="6" ry="3" fill="#EA580C"/>
+    <rect x="144" y="75" width="12" height="5" rx="2.5" fill="#FEF3C7"/>
+    <circle cx="157" cy="75.5" r="3.5" fill="#FEF3C7"/>
+    <circle cx="157" cy="80" r="3.5" fill="#FEF3C7"/>
+  </g>
+  <!-- broccoli -->
+  <rect x="130" y="102" width="5" height="12" rx="2" fill="#34D399"/>
+  <circle cx="128" cy="100" r="6" fill="#059669"/>
+  <circle cx="137" cy="99" r="6" fill="#047857"/>
+  <circle cx="133" cy="94" r="6" fill="#10B981"/>
+  <!-- tomato -->
+  <circle cx="108" cy="78" r="7" fill="#DC2626"/>
+  <circle cx="106" cy="76" r="2" fill="#FCA5A5"/>
+
+  <!-- viewfinder corners -->
+  <g stroke="#EA580C" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M78 52 V42 H88"/>
+    <path d="M152 42 H162 V52"/>
+    <path d="M162 132 V142 H152"/>
+    <path d="M88 142 H78 V132"/>
+  </g>
+  <!-- check badge -->
+  <circle cx="176" cy="40" r="14" fill="#059669"/>
+  <path d="M169 40 l5 5 l9 -10" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
