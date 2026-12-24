@@ -8,11 +8,13 @@ env/
 .env.*
 !.env.example
 .streamlit/secrets.toml
+Claude outputs/
 
 # Local vector database (rebuilt from data/recipes.json)
 chroma_db/
 chroma_db_ollama_*/
-
+chroma_db*/
+!chroma_db_gemini_gemini_embedding_001/
 # Raw data
 data/*.csv
 

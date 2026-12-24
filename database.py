@@ -1,5 +1,7 @@
 import json
+import os
 import re
+import tempfile
 
 import mysql.connector
 from mysql.connector import Error, IntegrityError
@@ -11,13 +13,35 @@ class DuplicateUsernameError(ValueError):
     """Raised when a username is already registered."""
 
 
+_ssl_ca_file = None
+
+
+def _ssl_ca_path():
+    """Path to the CA certificate. Certificate text (from cloud secrets) is
+    written once to a temporary file, since the connector needs a file."""
+    global _ssl_ca_file
+    ca = Config.MYSQL_SSL_CA
+    if not ca or "-----BEGIN CERTIFICATE-----" not in ca:
+        return ca
+    if _ssl_ca_file is None or not os.path.exists(_ssl_ca_file):
+        with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as file:
+            file.write(ca)
+        _ssl_ca_file = file.name
+    return _ssl_ca_file
+
+
 def get_connection(include_db=True):
     """Establish a connection to the configured MySQL server."""
     db_config = {
         "host": Config.MYSQL_HOST,
+        "port": Config.MYSQL_PORT,
         "user": Config.MYSQL_USER,
         "password": Config.MYSQL_PASSWORD,
     }
+    ssl_ca = _ssl_ca_path()
+    if ssl_ca:
+        db_config["ssl_ca"] = ssl_ca
+        db_config["ssl_verify_cert"] = True
     if include_db:
         db_config["database"] = Config.MYSQL_DATABASE
     return mysql.connector.connect(**db_config)

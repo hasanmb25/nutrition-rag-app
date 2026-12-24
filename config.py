@@ -10,6 +10,16 @@ load_dotenv()
 SUPPORTED_PROVIDERS = ("openai", "gemini", "huggingface", "ollama")
 
 
+def secret_from_env(*names):
+    """First real value among the given variables. Blank values and the
+    "your_..." placeholders copied from .env.example count as missing."""
+    for name in names:
+        value = (os.getenv(name) or "").strip()
+        if value and not value.lower().startswith("your_"):
+            return value
+    return None
+
+
 class Config:
     """Central configuration class to hold and validate environment variables."""
 
@@ -21,13 +31,9 @@ class Config:
     FALLBACK_PROVIDER = os.getenv("FALLBACK_PROVIDER", "gemini").strip().lower()
     OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "").strip() or "gemma3:12b"
 
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-    GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
-    HF_TOKEN = (
-        os.getenv("HF_TOKEN")
-        or os.getenv("HUGGINGFACEHUB_API_TOKEN")
-        or os.getenv("HUGGINGFACE_API_KEY")
-    )
+    OPENAI_API_KEY = secret_from_env("OPENAI_API_KEY")
+    GOOGLE_API_KEY = secret_from_env("GOOGLE_API_KEY", "GEMINI_API_KEY")
+    HF_TOKEN = secret_from_env("HF_TOKEN", "HUGGINGFACEHUB_API_TOKEN", "HUGGINGFACE_API_KEY")
 
     MODELS = {
         "openai": {
@@ -64,6 +70,10 @@ class Config:
     MYSQL_USER = os.getenv("MYSQL_USER", "root")
     MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
     MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "nutrition_app")
+    # Hosted MySQL (e.g. Aiven) uses its own port and requires TLS. MYSQL_SSL_CA
+    # may be a path to the provider's CA certificate or the certificate text itself.
+    MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306").strip() or 3306)
+    MYSQL_SSL_CA = os.getenv("MYSQL_SSL_CA", "").strip() or None
 
     @classmethod
     def ollama_problem(cls, timeout=2.0):

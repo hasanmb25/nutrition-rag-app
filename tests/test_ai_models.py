@@ -10,6 +10,7 @@ from langchain_core.runnables import RunnableLambda
 from pydantic import BaseModel
 
 import ai_models
+import config
 from config import Config
 
 
@@ -256,6 +257,14 @@ class OllamaFallbackTests(unittest.TestCase):
             Config.resolve_provider()
         urlopen.assert_not_called()
         self.assertIsNone(Config.FALLBACK_REASON)
+
+
+class SecretFromEnvTests(unittest.TestCase):
+    def test_placeholders_and_blanks_count_as_missing(self):
+        env = {"A_KEY": "your_google_api_key", "B_KEY": "  ", "C_KEY": "real-key"}
+        with patch.dict(os.environ, env):
+            self.assertIsNone(config.secret_from_env("A_KEY", "B_KEY"))
+            self.assertEqual(config.secret_from_env("A_KEY", "C_KEY"), "real-key")
 
 
 if __name__ == "__main__":
