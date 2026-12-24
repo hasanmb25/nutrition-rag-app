@@ -109,7 +109,10 @@ def get_structured_model(task, schema):
 
     def add_format_instructions(prompt):
         messages = prompt.to_messages() if hasattr(prompt, "to_messages") else list(prompt)
-        return [instructions, *messages]
+        system = [m.content for m in messages if isinstance(m, SystemMessage)]
+        others = [m for m in messages if not isinstance(m, SystemMessage)]
+        merged = "\n\n".join([*system, instructions.content])
+        return [SystemMessage(content=merged), *others]
 
     return RunnableLambda(add_format_instructions) | llm | parser
 
