@@ -13,19 +13,44 @@ Streamlit nutrition assistant. Log meals from photos, track daily macros, and ge
 - Recipe AI (RAG over `data/recipes.json`)
 - Per-user accounts and meal history
 
-## Run locally
+## Requirements
 
-Needs Python 3.10+, MySQL, and one AI option (OpenAI, [Gemini](https://aistudio.google.com/apikey), Hugging Face, or Ollama).
+- Python 3.10+
+- MySQL server
+- One AI option: OpenAI key, free [Gemini key](https://aistudio.google.com/apikey), Hugging Face token, or Ollama
 
-```bash
+## Setup
+
+**1. Create a virtual environment and install packages**
+
+Windows (PowerShell):
+
+```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1     # macOS/Linux: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env           # macOS/Linux: cp .env.example .env
-streamlit run app.py
 ```
 
-Edit `.env`:
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**2. Start MySQL**
+
+- Windows: install MySQL, or start MySQL in XAMPP
+- macOS: `brew install mysql && brew services start mysql`
+
+**3. Create your `.env`**
+
+```powershell
+copy .env.example .env     # macOS/Linux: cp .env.example .env
+```
+
+**4. Edit `.env`**
 
 | Setting | Notes |
 |---|---|
@@ -33,20 +58,34 @@ Edit `.env`:
 | `OPENAI_API_KEY` / `GOOGLE_API_KEY` / `HF_TOKEN` | Key for your provider only |
 | `MYSQL_PASSWORD` | Blank if MySQL `root` has no password (XAMPP) |
 
-The app creates the database and tables on first start. Other options are in `.env.example`.
+Other options are in `.env.example`. The app creates the database and tables on first start.
+
+**5. Run**
+
+```bash
+streamlit run app.py
+```
+
+**6. Use it**
+
+Create an account, then use the sidebar: Dashboard, Log a Meal, Recipe AI.
 
 ## Ollama (free, local)
 
-```bash
-ollama pull gemma3:12b
-ollama pull nomic-embed-text
-```
-
-Set `AI_PROVIDER=ollama` in `.env`, then restart Streamlit.
+1. Install [Ollama](https://ollama.com/download) and start it.
+2. Pull the models:
+   ```bash
+   ollama pull gemma3:12b
+   ollama pull nomic-embed-text
+   ```
+   On an 8 GB machine use `gemma3:4b` and set `OLLAMA_CHAT_MODEL=gemma3:4b`.
+3. In `.env`, set `AI_PROVIDER=ollama`.
+4. Optional: add a `GOOGLE_API_KEY` as fallback, or set `FALLBACK_PROVIDER=none`.
+5. Restart Streamlit.
 
 ## Demo data and tests
 
 ```bash
-python -m scripts.seed_presentation_demo
-python -m unittest discover -s tests -v
+python -m scripts.seed_presentation_demo     # demo user "nutrifyuser"
+python -m unittest discover -s tests -v      # run tests
 ```
