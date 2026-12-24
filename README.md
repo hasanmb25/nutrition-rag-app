@@ -1,77 +1,52 @@
 # Nutrify
 
-A Streamlit nutrition assistant: log meals from photos, track daily macros, and
-get recipe ideas from the ingredients you have. Each account keeps its own
-profile and meal history. Estimates are informational, not medical advice.
+Streamlit nutrition assistant. Log meals from photos, track daily macros, and get recipe ideas from your ingredients.
 
-## Requirements
+**Live demo:** https://nutrifyhasan.streamlit.app/
 
-- Python 3.10+
-- A running MySQL server
-- One AI option: OpenAI key, free [Gemini key](https://aistudio.google.com/apikey),
-  Hugging Face token ("Inference Providers" permission), or free local models via Ollama
+> Estimates are informational, not medical advice.
 
-## Setup
+## Features
 
-**Windows (PowerShell)**
+- Log meals from photos
+- Daily macro dashboard
+- Recipe AI (RAG over `data/recipes.json`)
+- Per-user accounts and meal history
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-```
+## Run locally
 
-MySQL: install it, or use XAMPP and start MySQL.
-
-**macOS / Linux**
+Needs Python 3.10+, MySQL, and one AI option (OpenAI, [Gemini](https://aistudio.google.com/apikey), Hugging Face, or Ollama).
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1     # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+copy .env.example .env           # macOS/Linux: cp .env.example .env
+streamlit run app.py
 ```
 
-MySQL on macOS: `brew install mysql && brew services start mysql`.
-
-Then edit `.env`. Only these matter for most setups:
+Edit `.env`:
 
 | Setting | Notes |
 |---|---|
 | `AI_PROVIDER` | `openai`, `gemini`, `huggingface` or `ollama` |
-| `OPENAI_API_KEY` / `GOOGLE_API_KEY` / `HF_TOKEN` | Only the key for your provider |
-| `MYSQL_PASSWORD` | Leave blank if MySQL `root` has no password (XAMPP default) |
+| `OPENAI_API_KEY` / `GOOGLE_API_KEY` / `HF_TOKEN` | Key for your provider only |
+| `MYSQL_PASSWORD` | Blank if MySQL `root` has no password (XAMPP) |
 
-Other settings (`MYSQL_HOST`, `MYSQL_USER`, `MYSQL_DATABASE`, Ollama options)
-have working defaults; see `.env.example`. Model names live in `config.py`.
-The app creates the database and tables on first start.
+The app creates the database and tables on first start. Other options are in `.env.example`.
 
-## Run
+## Ollama (free, local)
 
 ```bash
-streamlit run app.py
+ollama pull gemma3:12b
+ollama pull nomic-embed-text
 ```
 
-Create an account, then use the sidebar: Dashboard, Log a Meal, Recipe AI.
-The recipe database is built from `data/recipes.json` the first time you
-generate a recipe.
+Set `AI_PROVIDER=ollama` in `.env`, then restart Streamlit.
 
-## Free local models (Ollama)
-
-1. Install [Ollama](https://ollama.com/download) and start it.
-2. `ollama pull gemma3:12b` and `ollama pull nomic-embed-text`
-   (on an 8 GB machine use `gemma3:4b` and set `OLLAMA_CHAT_MODEL=gemma3:4b`).
-3. In `.env`: `AI_PROVIDER=ollama`, plus either a `GOOGLE_API_KEY` (fallback
-   if Ollama is off) or `FALLBACK_PROVIDER=none`.
-
-Restart Streamlit after starting Ollama.
-
-## Demo account and tests
+## Demo data and tests
 
 ```bash
-python -m scripts.seed_presentation_demo     # fictional "nutrifyuser" with a week of meals
-python -m unittest discover -s tests -v      # tests
+python -m scripts.seed_presentation_demo
+python -m unittest discover -s tests -v
 ```
-
-(Use `python3` on macOS if `python` is not found outside the venv.)
