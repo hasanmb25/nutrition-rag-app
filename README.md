@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🥗 Nutrify
+# Nutrify
 
 **AI nutrition assistant: log meals from photos, track macros, get recipe ideas.**
 
@@ -19,22 +19,22 @@
 
 </div>
 
-> ⚠️ Estimates are informational, not medical advice.
+> Estimates are informational, not medical advice.
 
-## ✨ Features
+## Features
 
-- 📸 Log meals from photos
-- 📊 Daily macro dashboard
-- 🍳 Recipe AI (RAG over `data/recipes.json`)
-- 👤 Per-user accounts and meal history
+- Log meals from photos
+- Daily macro dashboard
+- Recipe AI (RAG over `data/recipes.json`)
+- Per-user accounts and meal history
 
-## 📋 Requirements
+## Requirements
 
 - Python 3.10+
 - MySQL server
 - One AI option: OpenAI key, free [Gemini key](https://aistudio.google.com/apikey), Hugging Face token, or Ollama
 
-## 🚀 Setup
+## Setup
 
 **1. Create a virtual environment and install packages**
 
@@ -85,7 +85,7 @@ streamlit run app.py
 
 Create an account, then use the sidebar: Dashboard, Log a Meal, Recipe AI.
 
-## 🦙 Ollama (free, local)
+## Ollama (free, local)
 
 1. Install [Ollama](https://ollama.com/download) and start it.
 2. Pull the models:
@@ -98,7 +98,7 @@ Create an account, then use the sidebar: Dashboard, Log a Meal, Recipe AI.
 4. Optional: add a `GOOGLE_API_KEY` as fallback, or set `FALLBACK_PROVIDER=none`.
 5. Restart Streamlit.
 
-## 🧪 Demo data and tests
+## Demo data and tests
 
 ```bash
 python -m scripts.seed_presentation_demo     # demo user "nutrifyuser"
