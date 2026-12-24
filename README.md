@@ -1,25 +1,40 @@
-# Nutrify
+<div align="center">
 
-Streamlit nutrition assistant. Log meals from photos, track daily macros, and get recipe ideas from your ingredients.
+# 🥗 Nutrify
 
-**Live demo:** https://nutrifyhasan.streamlit.app/
+**AI nutrition assistant: log meals from photos, track macros, get recipe ideas.**
 
-> Estimates are informational, not medical advice.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-nutrifyhasan.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://nutrifyhasan.streamlit.app/)
 
-## Features
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6446?style=flat-square&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=flat-square&logo=openai&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
+![Ollama](https://img.shields.io/badge/Ollama-000000?style=flat-square&logo=ollama&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
 
-- Log meals from photos
-- Daily macro dashboard
-- Recipe AI (RAG over `data/recipes.json`)
-- Per-user accounts and meal history
+</div>
 
-## Requirements
+> ⚠️ Estimates are informational, not medical advice.
+
+## ✨ Features
+
+- 📸 Log meals from photos
+- 📊 Daily macro dashboard
+- 🍳 Recipe AI (RAG over `data/recipes.json`)
+- 👤 Per-user accounts and meal history
+
+## 📋 Requirements
 
 - Python 3.10+
 - MySQL server
 - One AI option: OpenAI key, free [Gemini key](https://aistudio.google.com/apikey), Hugging Face token, or Ollama
 
-## Setup
+## 🚀 Setup
 
 **1. Create a virtual environment and install packages**
 
@@ -70,7 +85,7 @@ streamlit run app.py
 
 Create an account, then use the sidebar: Dashboard, Log a Meal, Recipe AI.
 
-## Ollama (free, local)
+## 🦙 Ollama (free, local)
 
 1. Install [Ollama](https://ollama.com/download) and start it.
 2. Pull the models:
@@ -83,7 +98,7 @@ Create an account, then use the sidebar: Dashboard, Log a Meal, Recipe AI.
 4. Optional: add a `GOOGLE_API_KEY` as fallback, or set `FALLBACK_PROVIDER=none`.
 5. Restart Streamlit.
 
-## Demo data and tests
+## 🧪 Demo data and tests
 
 ```bash
 python -m scripts.seed_presentation_demo     # demo user "nutrifyuser"
