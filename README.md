@@ -75,33 +75,3 @@ python -m unittest discover -s tests -v      # tests
 ```
 
 (Use `python3` on macOS if `python` is not found outside the venv.)
-
-## Deploy online (free)
-
-Streamlit Community Cloud + Gemini API + Aiven free MySQL.
-
-1. Build the recipe index locally (about 80 min, resumes after quota errors),
-   then commit the `chroma_db_gemini_gemini_embedding_001` folder:
-   `python scripts/build_gemini_vector_store.py`
-2. Create a free MySQL service at https://aiven.io; note host, port, user, password.
-3. At https://share.streamlit.io choose **Create app**, pick this repo, branch
-   `main`, file `app.py`, Python 3.12, and paste secrets based on
-   `.streamlit/secrets.toml.example`.
-
-Never commit `.env` or a real `secrets.toml`.
-
-## Project layout
-
-```text
-app.py                 Sign-in, home and navigation
-views/                 Dashboard, meal logging, recipe pages
-frontend.py            Shared UI helpers
-database.py            MySQL setup and meal logging
-account_security.py    Profile validation, password hashing
-nutrition_estimates.py BMI/BMR/calorie formulas and AI explanation
-rag_chain.py           Recipe search and nutrition critique
-vision.py              Meal photo analysis
-ai_models.py, config.py  AI providers, models, environment
-data/recipes.json      Recipe data for the vector store
-scripts/  tests/  samples/  assets/
-```
